@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import type { Exercise } from "@/lib/data";
 import type { Suggestion } from "@/lib/progression";
 import { logWorkout } from "./actions";
@@ -31,13 +32,21 @@ export function WorkoutForm({
           suggestion={suggestions[exercise.id] ?? null}
         />
       ))}
-      <button
-        type="submit"
-        className="rounded-lg bg-neutral-50 px-5 py-3 font-medium text-neutral-950"
-      >
-        Salvar treino
-      </button>
+      <SubmitButton />
     </form>
+  );
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="rounded-lg bg-neutral-50 px-5 py-3 font-medium text-neutral-950 disabled:opacity-50"
+    >
+      {pending ? "Salvando..." : "Salvar treino"}
+    </button>
   );
 }
 
