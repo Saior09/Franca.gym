@@ -131,6 +131,53 @@ export async function saveSession(
   return session.id;
 }
 
+export type VolumePoint = {
+  sessionId: string;
+  date: string;
+  volume: number;
+};
+
+export async function getWorkoutVolumeHistory(workoutId: string): Promise<VolumePoint[]> {
+  const db = supabaseServer();
+  const { data, error } = await db
+    .from("workout_sessions")
+    .select("id, performed_on, logged_sets(weight_kg, reps)")
+    .eq("workout_id", workoutId)
+    .order("performed_on");
+  if (error) throw error;
+
+  return (data ?? []).map((row) => {
+    const sets = (row.logged_sets ?? []) as unknown as { weight_kg: number; reps: number }[];
+    return {
+      sessionId: row.id,
+      date: row.performed_on,
+      volume: sets.reduce((sum, s) => sum + Number(s.weight_kg) * s.reps, 0),
+    };
+  });
+}
+
+export async function getExerciseVolumeHistory(exerciseId: string): Promise<VolumePoint[]> {
+  const db = supabaseServer();
+  const { data, error } = await db
+    .from("logged_sets")
+    .select("weight_kg, reps, session_id, workout_sessions(performed_on)")
+    .eq("exercise_id", exerciseId);
+  if (error) throw error;
+
+  const bySession = new Map<string, { date: string; volume: number }>();
+  for (const row of data ?? []) {
+    const session = row.workout_sessions as unknown as { performed_on: string } | null;
+    const date = session?.performed_on ?? "";
+    const entry = bySession.get(row.session_id) ?? { date, volume: 0 };
+    entry.volume += Number(row.weight_kg) * row.reps;
+    bySession.set(row.session_id, entry);
+  }
+
+  return Array.from(bySession.entries())
+    .map(([sessionId, v]) => ({ sessionId, date: v.date, volume: v.volume }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export type SessionSummary = {
   id: string;
   performedOn: string;

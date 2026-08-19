@@ -11,6 +11,9 @@ export function Nav() {
         <Link href="/historico" className="text-neutral-200 hover:text-white">
           Histórico
         </Link>
+        <Link href="/progresso" className="text-neutral-200 hover:text-white">
+          Progresso
+        </Link>
       </div>
       <form action={logout}>
         <button className="text-sm text-neutral-500 hover:text-neutral-300">
