@@ -41,15 +41,15 @@ export default async function ProgressoPage({
               selectedExerciseId={selectedExercise?.id ?? null}
             />
 
-            <p className="mb-3 text-sm text-neutral-500">
-              Volume total (peso × reps) ·{" "}
-              {selectedExercise ? selectedExercise.name : selectedWorkout?.name}
-            </p>
-
             {selectedExercise ? (
               <ExerciseView exerciseId={selectedExercise.id} exerciseName={selectedExercise.name} />
             ) : (
-              workoutId && <WorkoutView workoutId={workoutId} />
+              <>
+                <p className="mb-3 text-sm text-neutral-500">
+                  Volume total (peso × reps) · {selectedWorkout?.name}
+                </p>
+                {workoutId && <WorkoutView workoutId={workoutId} />}
+              </>
             )}
           </>
         )}
@@ -61,9 +61,29 @@ export default async function ProgressoPage({
 async function ExerciseView({ exerciseId, exerciseName }: { exerciseId: string; exerciseName: string }) {
   const points = await getExerciseVolumeHistory(exerciseId);
 
+  // Exercício sem peso adicionado em nenhuma sessão registrada (ex: barra fixa
+  // só com o corpo): volume (peso × reps) ficaria travado em 0 e esconderia o
+  // progresso em reps, então mostramos reps totais em vez de kg. Decidido pelo
+  // histórico inteiro do exercício, nunca por sessão isolada — senão a mesma
+  // linha misturaria kg e reps, duas unidades diferentes, no mesmo eixo.
+  const isBodyweightOnly = points.length > 0 && points.every((p) => p.sets.every((s) => s.weightKg === 0));
+
+  const chartPoints = points.map((p) => ({
+    date: p.date,
+    volume: isBodyweightOnly ? p.sets.reduce((sum, s) => sum + s.reps, 0) : p.volume,
+  }));
+
   return (
     <>
-      <VolumeChart points={points} title={`Volume ao longo do tempo - ${exerciseName}`} />
+      <p className="mb-3 text-sm text-neutral-500">
+        {isBodyweightOnly ? "Repetições totais" : "Volume total (peso × reps)"} · {exerciseName}
+      </p>
+
+      <VolumeChart
+        points={chartPoints}
+        title={`${isBodyweightOnly ? "Repetições totais" : "Volume"} ao longo do tempo - ${exerciseName}`}
+        unit={isBodyweightOnly ? "reps" : "kg"}
+      />
 
       {points.length > 0 && (
         <div className="mt-6 flex flex-col gap-1">
@@ -73,10 +93,19 @@ async function ExerciseView({ exerciseId, exerciseName }: { exerciseId: string; 
             .map((p) => (
               <div key={p.sessionId} className="rounded-lg border border-neutral-800 px-4 py-2 text-sm">
                 <p className="mb-1 text-neutral-500">{formatDate(p.date)}</p>
-                <p className="text-neutral-200">
-                  {p.sets.map((s) => `${s.weightKg}×${s.reps}`).join(" ")}{" "}
-                  <span className="text-neutral-500">- {formatVolume(p.volume)}kg</span>
-                </p>
+                {isBodyweightOnly ? (
+                  <p className="text-neutral-200">
+                    {p.sets.map((s) => s.reps).join(" ")}{" "}
+                    <span className="text-neutral-500">
+                      - {p.sets.reduce((sum, s) => sum + s.reps, 0)} reps
+                    </span>
+                  </p>
+                ) : (
+                  <p className="text-neutral-200">
+                    {p.sets.map((s) => `${s.weightKg}×${s.reps}`).join(" ")}{" "}
+                    <span className="text-neutral-500">- {formatVolume(p.volume)}kg</span>
+                  </p>
+                )}
               </div>
             ))}
         </div>

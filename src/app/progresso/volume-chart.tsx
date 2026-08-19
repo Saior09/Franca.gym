@@ -21,7 +21,15 @@ type Point = { date: string; volume: number };
 const HEIGHT = 220;
 const LINE_COLOR = "#3987e5";
 
-export function VolumeChart({ points, title }: { points: Point[]; title: string }) {
+export function VolumeChart({
+  points,
+  title,
+  unit = "kg",
+}: {
+  points: Point[];
+  title: string;
+  unit?: "kg" | "reps";
+}) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -145,7 +153,9 @@ export function VolumeChart({ points, title }: { points: Point[]; title: string 
             transform: "translate(-50%, -130%)",
           }}
         >
-          <p className="font-semibold text-neutral-50">{formatVolume(active.volume)} kg</p>
+          <p className="font-semibold text-neutral-50">
+            {formatVolume(active.volume)} {unit}
+          </p>
           <p className="text-neutral-400">{formatShortDate(active.date)}</p>
         </div>
       )}
