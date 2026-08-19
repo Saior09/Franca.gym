@@ -1,10 +1,11 @@
-import { getHistory } from "@/lib/data";
+import Link from "next/link";
+import { getSessions } from "@/lib/data";
 import { Nav } from "@/app/nav";
 
 export const dynamic = "force-dynamic";
 
 export default async function HistoricoPage() {
-  const history = await getHistory();
+  const sessions = await getSessions();
 
   return (
     <>
@@ -14,36 +15,22 @@ export default async function HistoricoPage() {
           Histórico
         </h1>
 
-        {history.length === 0 && (
-          <p className="text-neutral-400">
-            Nenhum treino registrado ainda.
-          </p>
+        {sessions.length === 0 && (
+          <p className="text-neutral-400">Nenhum treino registrado ainda.</p>
         )}
 
-        <div className="flex flex-col gap-8">
-          {history.map((exercise) => (
-            <div key={exercise.exerciseId}>
-              <h2 className="mb-3 font-medium text-neutral-50">
-                {exercise.exerciseName}
-              </h2>
-              <div className="flex flex-col gap-2">
-                {exercise.entries.map((entry, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between rounded-lg border border-neutral-800 px-4 py-2 text-sm"
-                  >
-                    <span className="text-neutral-500">
-                      {formatDate(entry.date)}
-                    </span>
-                    <span className="text-neutral-200">
-                      {entry.sets
-                        .map((s) => `${s.weightKg}kg×${s.reps}`)
-                        .join("  ")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="flex flex-col gap-2">
+          {sessions.map((session) => (
+            <Link
+              key={session.id}
+              href={`/historico/${session.id}`}
+              className="block rounded-lg border border-neutral-800 px-4 py-3 hover:border-neutral-600"
+            >
+              <p className="text-xs text-neutral-500">
+                Treino do dia {formatDate(session.performedOn)}
+              </p>
+              <p className="font-medium text-neutral-50">{session.workoutName}</p>
+            </Link>
           ))}
         </div>
       </main>

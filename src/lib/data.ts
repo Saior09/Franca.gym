@@ -131,52 +131,122 @@ export async function saveSession(
   return session.id;
 }
 
-export type ExerciseHistory = {
-  exerciseId: string;
-  exerciseName: string;
-  entries: {
-    date: string;
-    sets: { reps: number; weightKg: number }[];
+export type SessionSummary = {
+  id: string;
+  performedOn: string;
+  workoutId: string;
+  workoutName: string;
+};
+
+export async function getSessions(): Promise<SessionSummary[]> {
+  const db = supabaseServer();
+  const { data, error } = await db
+    .from("workout_sessions")
+    .select("id, performed_on, workout_id, workouts(name)")
+    .order("performed_on", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    performedOn: row.performed_on,
+    workoutId: row.workout_id,
+    workoutName: (row.workouts as unknown as { name: string } | null)?.name ?? "",
+  }));
+}
+
+export type SessionDetail = {
+  id: string;
+  performedOn: string;
+  workoutId: string;
+  workoutName: string;
+  exercises: {
+    exerciseId: string;
+    exerciseName: string;
+    sets: { setNumber: number; weightKg: number; reps: number }[];
   }[];
 };
 
-export async function getHistory(): Promise<ExerciseHistory[]> {
+export async function getSessionDetail(sessionId: string): Promise<SessionDetail | null> {
   const db = supabaseServer();
 
-  const { data: exercises, error: exError } = await db
-    .from("exercises")
-    .select("id, name, sort_order, workout_id")
-    .order("sort_order");
-  if (exError) throw exError;
+  const { data: session, error: sessionError } = await db
+    .from("workout_sessions")
+    .select("id, performed_on, workout_id, workouts(name)")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (sessionError) throw sessionError;
+  if (!session) return null;
 
-  const history: ExerciseHistory[] = [];
+  const { data: sets, error: setsError } = await db
+    .from("logged_sets")
+    .select("set_number, weight_kg, reps, exercise_id, exercises(name, sort_order)")
+    .eq("session_id", sessionId)
+    .order("set_number");
+  if (setsError) throw setsError;
 
-  for (const exercise of exercises) {
-    const { data: sets, error } = await db
-      .from("logged_sets")
-      .select("reps, weight_kg, set_number, session_id, workout_sessions(performed_on)")
-      .eq("exercise_id", exercise.id)
-      .order("set_number");
-    if (error) throw error;
-
-    const bySession = new Map<string, { date: string; sets: { reps: number; weightKg: number }[] }>();
-    for (const row of sets ?? []) {
-      const session = row.workout_sessions as unknown as { performed_on: string } | null;
-      const date = session?.performed_on ?? "";
-      if (!bySession.has(row.session_id)) {
-        bySession.set(row.session_id, { date, sets: [] });
-      }
-      bySession.get(row.session_id)!.sets.push({ reps: row.reps, weightKg: Number(row.weight_kg) });
+  const byExercise = new Map<
+    string,
+    { exerciseName: string; sortOrder: number; sets: { setNumber: number; weightKg: number; reps: number }[] }
+  >();
+  for (const row of sets ?? []) {
+    const exercise = row.exercises as unknown as { name: string; sort_order: number } | null;
+    if (!byExercise.has(row.exercise_id)) {
+      byExercise.set(row.exercise_id, {
+        exerciseName: exercise?.name ?? "",
+        sortOrder: exercise?.sort_order ?? 0,
+        sets: [],
+      });
     }
-
-    const entries = Array.from(bySession.values()).sort((a, b) =>
-      b.date.localeCompare(a.date)
-    );
-
-    if (entries.length > 0) {
-      history.push({ exerciseId: exercise.id, exerciseName: exercise.name, entries });
-    }
+    byExercise
+      .get(row.exercise_id)!
+      .sets.push({ setNumber: row.set_number, weightKg: Number(row.weight_kg), reps: row.reps });
   }
 
-  return history;
+  const exercises = Array.from(byExercise.entries())
+    .sort((a, b) => a[1].sortOrder - b[1].sortOrder)
+    .map(([exerciseId, v]) => ({
+      exerciseId,
+      exerciseName: v.exerciseName,
+      sets: v.sets,
+    }));
+
+  return {
+    id: session.id,
+    performedOn: session.performed_on,
+    workoutId: session.workout_id,
+    workoutName: (session.workouts as unknown as { name: string } | null)?.name ?? "",
+    exercises,
+  };
+}
+
+export async function deleteSession(sessionId: string) {
+  const db = supabaseServer();
+  const { error } = await db.from("workout_sessions").delete().eq("id", sessionId);
+  if (error) throw error;
+}
+
+export async function updateSessionSets(
+  sessionId: string,
+  entries: { exerciseId: string; sets: { weightKg: number; reps: number }[] }[]
+) {
+  const db = supabaseServer();
+
+  const { error: deleteError } = await db.from("logged_sets").delete().eq("session_id", sessionId);
+  if (deleteError) throw deleteError;
+
+  const rows = entries.flatMap((entry) =>
+    entry.sets.map((set, i) => ({
+      session_id: sessionId,
+      exercise_id: entry.exerciseId,
+      set_number: i + 1,
+      weight_kg: set.weightKg,
+      reps: set.reps,
+    }))
+  );
+
+  if (rows.length > 0) {
+    const { error: insertError } = await db.from("logged_sets").insert(rows);
+    if (insertError) throw insertError;
+  }
 }
