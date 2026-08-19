@@ -1,20 +1,25 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import {
+  WIDTH,
+  PAD_LEFT,
+  PAD_RIGHT,
+  PAD_TOP,
+  PAD_BOTTOM,
+  GRID_COLOR,
+  AXIS_COLOR,
+  MUTED_COLOR,
+  SURFACE_COLOR,
+  niceStep,
+  formatVolume,
+  formatShortDate,
+} from "./chart-utils";
 
 type Point = { date: string; volume: number };
 
-const WIDTH = 600;
 const HEIGHT = 220;
-const PAD_LEFT = 48;
-const PAD_RIGHT = 12;
-const PAD_TOP = 16;
-const PAD_BOTTOM = 28;
 const LINE_COLOR = "#3987e5";
-const GRID_COLOR = "#2c2c2a";
-const AXIS_COLOR = "#383835";
-const MUTED_COLOR = "#898781";
-const SURFACE_COLOR = "#0a0a0a";
 
 export function VolumeChart({ points, title }: { points: Point[]; title: string }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -122,11 +127,11 @@ export function VolumeChart({ points, title }: { points: Point[]; title: string 
         </text>
 
         <text x={plot.coords[0].x} y={HEIGHT - 6} textAnchor="start" fontSize={11} fill={MUTED_COLOR}>
-          {formatDate(points[0].date)}
+          {formatShortDate(points[0].date)}
         </text>
         {points.length > 1 && (
           <text x={last.x} y={HEIGHT - 6} textAnchor="end" fontSize={11} fill={MUTED_COLOR}>
-            {formatDate(points[points.length - 1].date)}
+            {formatShortDate(points[points.length - 1].date)}
           </text>
         )}
       </svg>
@@ -141,32 +146,9 @@ export function VolumeChart({ points, title }: { points: Point[]; title: string 
           }}
         >
           <p className="font-semibold text-neutral-50">{formatVolume(active.volume)} kg</p>
-          <p className="text-neutral-400">{formatDate(active.date)}</p>
+          <p className="text-neutral-400">{formatShortDate(active.date)}</p>
         </div>
       )}
     </div>
   );
-}
-
-function niceStep(max: number, targetTicks = 4) {
-  const rough = max / targetTicks;
-  if (rough <= 0) return 1;
-  const magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
-  const residual = rough / magnitude;
-  let step: number;
-  if (residual > 5) step = 10 * magnitude;
-  else if (residual > 2) step = 5 * magnitude;
-  else if (residual > 1) step = 2 * magnitude;
-  else step = magnitude;
-  return step || 1;
-}
-
-function formatVolume(v: number) {
-  return v.toLocaleString("pt-BR");
-}
-
-function formatDate(iso: string) {
-  if (!iso) return "";
-  const [, m, d] = iso.split("-");
-  return `${d}/${m}`;
 }
