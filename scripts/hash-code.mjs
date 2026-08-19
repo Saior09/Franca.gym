@@ -8,9 +8,12 @@ if (!code) {
 
 const hash = await bcrypt.hash(code, 10);
 
-// Next.js expande "$" em arquivos .env como referência a outra variável,
-// então o valor colado em ACCESS_CODE_HASH precisa escapar cada $ como \$.
+// Next.js expande "$" ao ler arquivos .env* (dotenv-expand), então nesse
+// arquivo o valor precisa escapar cada $ como \$. O painel do Vercel NÃO
+// faz esse parsing - lá o valor deve ser colado cru, sem escapar.
 const escaped = hash.replaceAll("$", "\\$");
 
-console.log("Cole isso no seu .env.local:\n");
+console.log("No .env.local (escapado):\n");
 console.log(`ACCESS_CODE_HASH=${escaped}`);
+console.log("\nNo painel do Vercel (sem escapar):\n");
+console.log(hash);

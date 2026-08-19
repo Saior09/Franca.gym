@@ -83,8 +83,8 @@ function ExerciseBlock({
 
       <div className="flex flex-col gap-2">
         {sets.map((set, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="w-5 text-xs text-neutral-500">{i + 1}</span>
+          <div key={i} className="flex items-center gap-3">
+            <span className="w-4 shrink-0 text-xs text-neutral-500">{i + 1}</span>
             <input
               type="number"
               step="0.5"
@@ -93,9 +93,9 @@ function ExerciseBlock({
               value={set.weight}
               onChange={(e) => update(i, "weight", e.target.value)}
               name={`${exercise.id}__weight__${i}`}
-              className="w-24 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-50 outline-none focus:border-neutral-400"
+              className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-4 py-3 text-lg text-neutral-50 outline-none focus:border-neutral-400"
             />
-            <span className="text-neutral-600">×</span>
+            <span className="shrink-0 text-neutral-600">×</span>
             <input
               type="number"
               min="0"
@@ -103,7 +103,7 @@ function ExerciseBlock({
               value={set.reps}
               onChange={(e) => update(i, "reps", e.target.value)}
               name={`${exercise.id}__reps__${i}`}
-              className="w-20 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-50 outline-none focus:border-neutral-400"
+              className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-4 py-3 text-lg text-neutral-50 outline-none focus:border-neutral-400"
             />
           </div>
         ))}

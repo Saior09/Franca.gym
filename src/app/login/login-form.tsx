@@ -12,8 +12,9 @@ export function LoginForm({ next }: { next: string }) {
       <input
         name="code"
         type="password"
-        inputMode="numeric"
         autoFocus
+        autoCapitalize="none"
+        autoCorrect="off"
         autoComplete="off"
         placeholder="Código de acesso"
         className="rounded-lg border border-neutral-700 bg-neutral-950 px-4 py-3 text-neutral-50 outline-none focus:border-neutral-400"
