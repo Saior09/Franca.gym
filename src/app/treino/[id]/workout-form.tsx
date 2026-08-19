@@ -62,7 +62,7 @@ function ExerciseBlock({
   }
 
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <input type="hidden" name="exerciseId" value={exercise.id} />
       <input type="hidden" name={`${exercise.id}__setCount`} value={sets.length} />
 
