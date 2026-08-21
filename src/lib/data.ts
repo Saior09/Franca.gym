@@ -18,6 +18,7 @@ export type Exercise = {
   rep_min: number;
   rep_max: number;
   increment_kg: number;
+  active: boolean;
 };
 
 export async function getWorkouts(): Promise<Workout[]> {
@@ -41,6 +42,9 @@ export async function getWorkout(id: string): Promise<Workout | null> {
   return data;
 }
 
+// Todos os exercícios do treino, incluindo arquivados. Usado pela tela de
+// edição de treinos e pelo /progresso (histórico de exercício arquivado
+// continua consultável).
 export async function getExercises(workoutId: string): Promise<Exercise[]> {
   const db = supabaseServer();
   const { data, error } = await db
@@ -52,11 +56,84 @@ export async function getExercises(workoutId: string): Promise<Exercise[]> {
   return data;
 }
 
+// Só os ativos — é o que aparece na execução do treino do dia e entra nas
+// sugestões de progressão. Trata `active` ausente (antes da migração da
+// coluna) como ativo, pra nunca esvaziar o treino do dia por acidente.
+export async function getActiveExercises(workoutId: string): Promise<Exercise[]> {
+  const exercises = await getExercises(workoutId);
+  return exercises.filter((e) => e.active !== false);
+}
+
+export async function updateWorkoutName(workoutId: string, name: string) {
+  const db = supabaseServer();
+  const { error } = await db.from("workouts").update({ name }).eq("id", workoutId);
+  if (error) throw error;
+}
+
+export type ExerciseInput = {
+  name: string;
+  targetSets: number;
+  repMin: number;
+  repMax: number;
+  incrementKg: number;
+};
+
+export async function createExercise(workoutId: string, input: ExerciseInput) {
+  const db = supabaseServer();
+  const { data: existing, error: existingError } = await db
+    .from("exercises")
+    .select("sort_order")
+    .eq("workout_id", workoutId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (existingError) throw existingError;
+
+  const { error } = await db.from("exercises").insert({
+    workout_id: workoutId,
+    name: input.name,
+    sort_order: (existing?.sort_order ?? 0) + 1,
+    target_sets: input.targetSets,
+    rep_min: input.repMin,
+    rep_max: input.repMax,
+    increment_kg: input.incrementKg,
+  });
+  if (error) throw error;
+}
+
+export async function updateExercise(exerciseId: string, input: ExerciseInput) {
+  const db = supabaseServer();
+  const { error } = await db
+    .from("exercises")
+    .update({
+      name: input.name,
+      target_sets: input.targetSets,
+      rep_min: input.repMin,
+      rep_max: input.repMax,
+      increment_kg: input.incrementKg,
+    })
+    .eq("id", exerciseId);
+  if (error) throw error;
+}
+
+export async function setExerciseActive(exerciseId: string, active: boolean) {
+  const db = supabaseServer();
+  const { error } = await db.from("exercises").update({ active }).eq("id", exerciseId);
+  if (error) throw error;
+}
+
+export async function getExercise(exerciseId: string): Promise<Exercise | null> {
+  const db = supabaseServer();
+  const { data, error } = await db.from("exercises").select("*").eq("id", exerciseId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function getSuggestionsForWorkout(
   workoutId: string
 ): Promise<Record<string, Suggestion | null>> {
   const db = supabaseServer();
-  const exercises = await getExercises(workoutId);
+  const exercises = await getActiveExercises(workoutId);
 
   const { data: lastSession } = await db
     .from("workout_sessions")

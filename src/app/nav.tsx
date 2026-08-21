@@ -4,7 +4,7 @@ import { logout } from "./actions";
 export function Nav() {
   return (
     <nav className="flex items-center justify-between border-b border-neutral-800 px-4 py-3">
-      <div className="flex gap-4 text-sm">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
         <Link href="/" className="text-neutral-200 hover:text-white">
           Hoje
         </Link>
@@ -13,6 +13,9 @@ export function Nav() {
         </Link>
         <Link href="/progresso" className="text-neutral-200 hover:text-white">
           Progresso
+        </Link>
+        <Link href="/treinos" className="text-neutral-200 hover:text-white">
+          Treinos
         </Link>
       </div>
       <form action={logout}>

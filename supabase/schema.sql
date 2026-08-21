@@ -21,6 +21,7 @@ create table if not exists exercises (
   rep_min int not null,
   rep_max int not null,
   increment_kg numeric not null default 2.5,
+  active boolean not null default true,
   created_at timestamptz not null default now()
 );
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getWorkout, getExercises, getSuggestionsForWorkout } from "@/lib/data";
+import { getWorkout, getActiveExercises, getSuggestionsForWorkout } from "@/lib/data";
 import { Nav } from "@/app/nav";
 import { WorkoutForm } from "./workout-form";
 
@@ -14,7 +14,7 @@ export default async function WorkoutPage({
   const workout = await getWorkout(id);
   if (!workout) notFound();
 
-  const exercises = await getExercises(id);
+  const exercises = await getActiveExercises(id);
   const suggestions = await getSuggestionsForWorkout(id);
 
   return (
