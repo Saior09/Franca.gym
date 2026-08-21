@@ -20,13 +20,14 @@ export async function createExerciseAction(formData: FormData) {
   const targetSets = Number(formData.get("targetSets"));
   const repMin = Number(formData.get("repMin"));
   const repMax = Number(formData.get("repMax"));
-  const incrementKg = Number(formData.get("incrementKg"));
+  const incrementPercent = Number(formData.get("incrementPercent"));
+  const minIncrementKg = Number(formData.get("minIncrementKg"));
 
-  if (!name || targetSets < 1 || repMin < 1 || repMax < repMin || incrementKg < 0) {
+  if (!name || targetSets < 1 || repMin < 1 || repMax < repMin || incrementPercent < 0 || minIncrementKg < 0) {
     return;
   }
 
-  await createExercise(workoutId, { name, targetSets, repMin, repMax, incrementKg });
+  await createExercise(workoutId, { name, targetSets, repMin, repMax, incrementPercent, minIncrementKg });
   revalidatePath(`/treinos/${workoutId}`);
 }
 

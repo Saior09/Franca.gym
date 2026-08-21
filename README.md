@@ -27,23 +27,35 @@ O núcleo do app é a lógica de **progressão dupla** em
 [`src/lib/progression.ts`](src/lib/progression.ts): uma função pura, sem
 dependências externas, fácil de testar isoladamente.
 
-Cada exercício tem uma faixa de repetições alvo (ex: 3×8–10) e um incremento
-de carga (`increment_kg`). A cada nova sessão, o motor olha a última sessão
+Cada exercício tem uma faixa de repetições alvo (ex: 3×8–10), uma
+**% de progressão** ideal (`increment_percent`) e um **incremento mínimo real**
+em kg (`min_increment_kg` — a menor anilha/halter/pino de máquina que você de
+fato tem disponível). A cada nova sessão, o motor olha a última sessão
 registrada daquele exercício e decide:
 
-- Se **todas as séries bateram o topo da faixa** de reps → sobe o peso
-  (`+increment_kg`) e volta pro piso da faixa.
-- Caso contrário → mantém o peso e sugere +1 repetição na série mais fraca
-  da vez passada, até o teto da faixa.
+- **Não bateu o teto da faixa em todas as séries** → mantém o peso, sugere +1
+  repetição na série mais fraca da vez passada.
+- **Bateu o teto** → calcula o alvo ideal (peso × `1 + increment_percent`) e o
+  próximo peso realmente carregável (peso + `min_increment_kg`).
+  - Se o peso carregável não estoura muito o alvo ideal (razão ≤ 2×) → pula
+    pro próximo peso e volta pro piso da faixa.
+  - Se estoura demais (ex: só tem anilha de 2,5kg pra um alvo de +1kg) →
+    seguinte sugestão é manter o peso e subir reps **além** do teto original,
+    até teto+2. Ao bater teto+2, força o pulo de peso na sugestão seguinte.
+
+Exercícios com `min_increment_kg = 0` (ex: Abdominal no chão) ignoram peso
+inteiramente e só sobem reps dentro da faixa normal.
 
 ```
-Última sessão: 3×10 @ 40kg (faixa alvo: 8–10)
-   → bateu o topo em todas as séries
-   → sugestão: 3×8 @ 42.5kg
+Agachamento, 20kg/lado, faixa 4–6, +2.5% ideal, anilha mín. 2,5kg
+20×6/6/6 → bateu o teto → alvo ideal 20.5kg, mín. carregável 22.5kg (razão 5×)
+        → sugestão: 20×7 (segura reps, "segurando_reps")
+20×7/7/7 → sugestão: 20×8 (teto+2, ainda segurando)
+20×8/8/8 → teto+2 batido → sugestão: 22.5×4 (pulou o peso, voltou pro piso)
 
-Última sessão: 3×8,9,8 @ 40kg (faixa alvo: 8–10)
-   → não bateu o topo em todas
-   → sugestão: 3×9 @ 40kg (sobe 1 rep na série mais fraca)
+Supino inclinado, 40kg, faixa 8–10, +2.5% ideal, halter mín. 2kg
+40×10/10/10 → bateu o teto → alvo ideal 41kg, mín. carregável 42kg (razão 2×)
+            → sugestão: 42×8 (pulo direto, razão dentro do limite)
 ```
 
 Sem histórico, o app não sugere nada — você define a carga inicial.

@@ -37,8 +37,8 @@ export default async function EditWorkoutPage({
                 <p className="font-medium text-neutral-50">{exercise.name}</p>
                 <p className="text-xs text-neutral-500">
                   {exercise.target_sets}×{exercise.rep_min}
-                  {exercise.rep_max !== exercise.rep_min ? `–${exercise.rep_max}` : ""} · incremento{" "}
-                  {exercise.increment_kg}kg
+                  {exercise.rep_max !== exercise.rep_min ? `–${exercise.rep_max}` : ""} · {exercise.increment_percent}%
+                  {exercise.min_increment_kg > 0 ? ` (mín. ${exercise.min_increment_kg}kg)` : " (sem carga)"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">

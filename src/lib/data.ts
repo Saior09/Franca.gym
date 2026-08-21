@@ -17,7 +17,8 @@ export type Exercise = {
   target_sets: number;
   rep_min: number;
   rep_max: number;
-  increment_kg: number;
+  increment_percent: number;
+  min_increment_kg: number;
   active: boolean;
 };
 
@@ -75,7 +76,8 @@ export type ExerciseInput = {
   targetSets: number;
   repMin: number;
   repMax: number;
-  incrementKg: number;
+  incrementPercent: number;
+  minIncrementKg: number;
 };
 
 export async function createExercise(workoutId: string, input: ExerciseInput) {
@@ -96,7 +98,8 @@ export async function createExercise(workoutId: string, input: ExerciseInput) {
     target_sets: input.targetSets,
     rep_min: input.repMin,
     rep_max: input.repMax,
-    increment_kg: input.incrementKg,
+    increment_percent: input.incrementPercent,
+    min_increment_kg: input.minIncrementKg,
   });
   if (error) throw error;
 }
@@ -110,7 +113,8 @@ export async function updateExercise(exerciseId: string, input: ExerciseInput) {
       target_sets: input.targetSets,
       rep_min: input.repMin,
       rep_max: input.repMax,
-      increment_kg: input.incrementKg,
+      increment_percent: input.incrementPercent,
+      min_increment_kg: input.minIncrementKg,
     })
     .eq("id", exerciseId);
   if (error) throw error;
@@ -164,7 +168,8 @@ export async function getSuggestionsForWorkout(
         targetSets: exercise.target_sets,
         repMin: exercise.rep_min,
         repMax: exercise.rep_max,
-        incrementKg: exercise.increment_kg,
+        incrementPercent: exercise.increment_percent,
+        minIncrementKg: exercise.min_increment_kg,
       },
       (lastSets ?? []).map((s) => ({
         setNumber: s.set_number,

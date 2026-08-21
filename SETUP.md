@@ -49,10 +49,14 @@ Abra `http://localhost:3000`, faz login com o código de acesso.
 
 ## Ajustes finos
 
-- `increment_kg` em `exercises`: quanto sobe de peso quando bate o topo da faixa
-  em todas as séries. Os valores no seed são um chute razoável — edite direto no
-  Supabase se algum exercício estiver subindo rápido/devagar demais.
-- Exercícios com `increment_kg = 0` (ex: Abdominal) nunca sobem de carga
-  automaticamente — a sugestão fica te empurrando pro topo da faixa de reps e
-  para lá. Se quiser progressão de verdade neles, ajuste manualmente pra
-  segurar peso/dificuldade.
+Editáveis direto pelo app em `/treinos`, sem precisar do Supabase:
+
+- `increment_percent`: % de progressão ideal quando bate o topo da faixa de
+  reps em todas as séries. Os valores no seed são um chute razoável.
+- `min_increment_kg`: o menor incremento de carga que você realmente consegue
+  carregar naquele exercício (anilha, halter, pino de máquina). Quando o
+  próximo peso carregável estoura muito o alvo ideal (mais de 2× o aumento
+  em %), a sugestão segura reps além do teto da faixa antes de forçar o pulo
+  — ver [Motor de progressão](README.md#motor-de-progressão).
+- `min_increment_kg = 0` (ex: Abdominal) desliga a progressão de peso
+  inteiramente — a sugestão só sobe reps dentro da faixa normal.

@@ -10,6 +10,7 @@ const REASON_LABEL: Record<Suggestion["reason"], string> = {
   primeira_vez: "primeira vez",
   subiu_peso: "subiu o peso 💪",
   subiu_reps: "subiu uma rep",
+  segurando_reps: "segurando reps até dar pra subir o peso",
   repetir: "repetir",
 };
 

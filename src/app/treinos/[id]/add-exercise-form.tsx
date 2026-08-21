@@ -72,18 +72,35 @@ export function AddExerciseForm({ workoutId }: { workoutId: string }) {
         </label>
       </div>
 
-      <label className="text-xs text-neutral-500">
-        Incremento de carga (kg) quando bater o teto de reps
-        <input
-          name="incrementKg"
-          type="number"
-          step="0.5"
-          min={0}
-          defaultValue={2.5}
-          required
-          className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-50 outline-none focus:border-neutral-400"
-        />
-      </label>
+      <div className="flex items-center gap-2">
+        <label className="flex-1 text-xs text-neutral-500">
+          % de progressão
+          <input
+            name="incrementPercent"
+            type="number"
+            step="0.5"
+            min={0}
+            defaultValue={2.5}
+            required
+            className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-50 outline-none focus:border-neutral-400"
+          />
+        </label>
+        <label className="flex-1 text-xs text-neutral-500">
+          Incremento mínimo real (kg)
+          <input
+            name="minIncrementKg"
+            type="number"
+            step="0.5"
+            min={0}
+            defaultValue={2.5}
+            required
+            className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-50 outline-none focus:border-neutral-400"
+          />
+        </label>
+      </div>
+      <p className="-mt-2 text-xs text-neutral-600">
+        Incremento mínimo 0 = exercício sem carga (só reps, ex: abdominal no chão).
+      </p>
 
       <div className="flex gap-2">
         <SubmitButton />
