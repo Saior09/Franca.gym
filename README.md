@@ -4,6 +4,10 @@ App full-stack para registro de treinos e progressão de carga, com sugestão
 automática de peso/repetições calculada a partir do histórico de cada
 exercício. Projeto pessoal, single-user, pensado como PWA mobile-first.
 
+> **Status:** projeto de portfólio — o deploy original não está mais ativo e eu
+> não uso mais no dia a dia. Fica aqui pelo código e pela arquitetura; roda
+> local normalmente com um Supabase próprio (veja [Rodando localmente](#rodando-localmente)).
+
 **Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (Postgres) · Vercel
 
 ## Funcionalidades
